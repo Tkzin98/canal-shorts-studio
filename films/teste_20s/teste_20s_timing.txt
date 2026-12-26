@@ -1,0 +1,9 @@
+# Shot timing for teste_20s.cpp (total = 20.0 s)
+# Format: name seconds [speed]
+strut       2.8  1
+bystanders  2.0  1
+speeding    3.0  1
+window      3.2  1
+flash2      2.8  1
+karma       3.4  1
+ending      2.8  1

@@ -1,0 +1,143 @@
+name: Render Cartoon Short (Parallel Full HD)
+
+on:
+  workflow_dispatch:
+    inputs:
+      scene:
+        description: "Scene .cpp path relative to repo root (e.g. films/teste_20s/teste_20s.cpp)"
+        required: true
+        type: string
+      quality:
+        description: "Render quality: full (1080x1920) or half (540x960)"
+        required: true
+        default: "full"
+        type: choice
+        options:
+          - full
+          - half
+      chunk_seconds:
+        description: "Seconds per parallel runner (1.5s = ~14 runners for a 20s video)"
+        required: false
+        default: "1.5"
+        type: string
+      voice:
+        description: "Optional audio/voice file path relative to repo root"
+        required: false
+        default: ""
+        type: string
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      scene_name: ${{ steps.plan.outputs.scene_name }}
+      stem: ${{ steps.plan.outputs.stem }}
+      chunks: ${{ steps.plan.outputs.chunks }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libegl-dev libopengl-dev zlib1g-dev ffmpeg libegl1-mesa-dev mesa-utils jq
+
+      - name: Cache compiled C++ engine object files
+        uses: actions/cache@v4
+        with:
+          path: cartoon-shorts/engine/build
+          key: engine-obj-${{ hashFiles('cartoon-shorts/engine/src/**') }}
+
+      - name: Build scene binary and plan exact 30fps chunks
+        id: plan
+        run: |
+          python3 cartoon-shorts/scripts/ci_render.py plan "${{ inputs.scene }}" \
+            --out-dir ci_dist \
+            --chunk-seconds "${{ inputs.chunk_seconds }}" \
+            --max-chunks 20
+          cat ci_dist/plan.json
+          echo "scene_name=$(jq -r .scene ci_dist/plan.json)" >> "$GITHUB_OUTPUT"
+          echo "stem=$(jq -r .stem ci_dist/plan.json)" >> "$GITHUB_OUTPUT"
+          echo "chunks=$(jq -c .chunks ci_dist/plan.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload compiled scene binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: compiled-scene
+          path: ci_dist/
+          retention-days: 1
+
+  render:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: true
+      max-parallel: 20
+      matrix:
+        chunk: ${{ fromJson(needs.prepare.outputs.chunks) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install runtime OpenGL (Mesa llvmpipe) and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libopengl0 libegl-mesa0 libgl1-mesa-dri zlib1g ffmpeg
+
+      - name: Download compiled scene binary
+        uses: actions/download-artifact@v4
+        with:
+          name: compiled-scene
+          path: ci_dist
+
+      - name: Render chunk ${{ matrix.chunk.idx }} (${{ matrix.chunk.from }}s -> ${{ matrix.chunk.to }}s)
+        run: |
+          chmod +x ci_dist/scene_bin
+          HALF_FLAG=""
+          if [ "${{ inputs.quality }}" = "half" ]; then HALF_FLAG="--half"; fi
+          python3 cartoon-shorts/scripts/ci_render.py chunk \
+            ci_dist/scene_bin "${{ needs.prepare.outputs.scene_name }}" \
+            --from "${{ matrix.chunk.from }}" \
+            --to "${{ matrix.chunk.to }}" \
+            --out "out_chunks/chunk_${{ matrix.chunk.idx }}.mp4" \
+            $HALF_FLAG
+
+      - name: Upload chunk ${{ matrix.chunk.idx }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk.idx }}
+          path: out_chunks/chunk_${{ matrix.chunk.idx }}.mp4
+          retention-days: 1
+
+  assemble:
+    needs: [prepare, render]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Download all rendered chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          path: all_chunks
+          merge-multiple: true
+
+      - name: Join chunks into final MP4 and contact sheet
+        run: |
+          STEM="${{ needs.prepare.outputs.stem }}"
+          QUAL="${{ inputs.quality }}"
+          OUT="final/${STEM}_${QUAL}.mp4"
+          VOICE_ARGS=""
+          if [ -n "${{ inputs.voice }}" ]; then VOICE_ARGS="--voice ${{ inputs.voice }}"; fi
+          python3 cartoon-shorts/scripts/ci_render.py join all_chunks "$OUT" $VOICE_ARGS
+          python3 cartoon-shorts/scripts/short.py sheet "$OUT" --cols 6
+
+      - name: Upload final Short video and contact sheet
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-${{ needs.prepare.outputs.stem }}-${{ inputs.quality }}
+          path: final/
+          retention-days: 14

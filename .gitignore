@@ -1,0 +1,12 @@
+cartoon-shorts/engine/build/
+**/out/
+ci_dist/
+out_chunks/
+all_chunks/
+final/
+__pycache__/
+*.pyc
+*.o
+*.d
+*.mark
+*.mp4

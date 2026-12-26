@@ -1,0 +1,21 @@
+# Every name the engine knows
+
+Anything else stops the scene with a message. Pictures: `faces.jpg`, `poses.jpg`, `cast.jpg` in this folder.
+
+- **people (channel cast)**: **kiko** (main protagonist: crimson hoodie, backwards amber cap, spiky black hair), **bia** (cobalt varsity bomber, auburn ponytail, freckles), **vitor** (charcoal suit, emerald tie, silver pompadour, goatee, glasses), **nina** (plum argyle vest, twin space buns, gold glasses, coral headphones), **bruno** (forest puffer vest, orange knit beanie, brown beard)
+- **people (classic built-in)**: gus, ivy, leo, max
+- **city districts (`novaCity({.district = ...})`)**: `"solaria"` (sunlit Mediterranean pastel avenue, outdoor café umbrellas, glass bus stop, street coffee kiosk, festoon lights), `"boardwalk"` (pastel beach shophouses, wooden boardwalk promenade, white balustrade, sandy beach umbrellas & turquoise ocean), `"metro"` (modern slate/glass downtown, glowing vertical neon blade signs, glass bus stops, skyscraper skyline)
+- **faces**: angry, asleep, cheerful, content, dazed, deadpan, drive, glance, grin, happy, laugh, mean, nervous, nervousPeak, notice, panic, relieved, sad, shock, smug, spot, stern, surprised, surprisedL, suspicious, talk, terror, tired, wince, wink
+- **poses, standing**: armsUp, brace, cling, duck, flyBack, handOnHip, hipsHands, holdPhone, hug, hugLow, pockets, point, relaxed, seesIt, shrug, sitFloor, slideSit, slump, stand, star, stepIn, strut, think, tuck, wave, wobbly
+- **poses, seated in a car**: drive, driveFront, driveFrontTense, driveL, driveLReach, driveLTen, driveR, driveROne, slammed
+- **eyes**: arc, bright, calmOpen, closed, cold, dizzyL, dizzyR, doubt, down, half, lid, nerves, open, oval, pinch, sleepy, sly, smile, spot, squint, tense, terror, wide, wideBig, wideHalf
+- **brows**: angry, calm, cocky, dizzy, evil, flat, high, horror, raiseL, raiseR, sad, skeptic, soft, spot, stern, up, worry
+- **mouths**: chatter, drip, flat, frown, gasp, grin, gritted, laugh, line, o, oh, ooh, open, pout, purse, scream, shout, small, smile, smirk, smirkBig, sneer, softSmile, squig, wave, woozy
+- **talk**: angry, calm, happy, shout, worried
+- **looks**: avenueDay, cityDay, cityNoon, country, dawn, day, dusk, firelight, golden, mine, night, office, roomNight, ship, storm, street, taxiDay
+- **places (air)**: city, desert, river, field, forest, sea, mountains, battlefield, mine, room, space
+- **times of day (air)**: day, dawn, morning, golden, dusk, night
+- **weather (air)**: clear, hazy, foggy, rain, snow, windy
+- **movement curves (ease)**: inOut, linear, out, in, snap, soft, smoother, back
+- **surface patterns (Pat::)**: None, Paint, Block, Brick, Paving, Speckle, Siding, Blinds, Grate, Planks, Grass, Asphalt, Dirt, Rock, Metal, Chrome, Gravel, Leather, Perf
+- **car bodies**: coupe, estate, sedan, van, wagon
