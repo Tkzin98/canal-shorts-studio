@@ -25,3 +25,17 @@ gh workflow run render-short.yml -R Tkzin98/canal-shorts-studio \
   -f chunk_seconds=1.5
 ```
 4. Baixe o `.mp4` Full HD pronto (junto com a folha de contato) nos **Artifacts** da execução (~3–5 min para um Short de 20–30 s!).
+
+## Estrutura de Arquivos do Repositório
+- `cartoon-shorts/` — Skill completa (`SKILL.md`, motor C++, elenco original, `novaCity()`, templates, cookbook, referências e `scripts/ci_render.py`).
+- `films/` — Cenas C++ (`teste_20s`, `cast_showcase`, `city_showcase`).
+- `.github/workflows/render-short.yml` — Pipeline de renderização paralela em Full HD no GitHub Actions.
+- `previews/` — Vídeo de prévia renderizado (`teste_20s_preview.mp4`).
+- `branding/canal-shorts/` — Identidade visual do canal principal:
+  - `avatar_kiko_sorrindo.jpg` e `avatar_kiko_estiloso.jpg` (fotos de perfil 1:1)
+  - `banner_youtube_2560x1440.jpg` e `banner_youtube_mobile_preview.jpg` (banner oficial + prévia mobile)
+  - `elenco_canal.jpg`, `cidade_nova_city.jpg` e `teste_20s_contact_sheet.jpg`
+- `branding/arcano-13/` — Identidade visual do canal **Arcano 13**:
+  - `banner_arcano13_vermelho_vivo_2560x1440.jpg` (banner oficial final em vermelho vivo escarlate)
+  - `banner_arcano13_vermelho_vivo_mobile.jpg` (prévia área segura mobile `1546×423`)
+  - `banner_arcano13_carmesim_classico_2560x1440.jpg` e `banner_arcano13_estatua_2560x1440.jpg` (variações alternativas)

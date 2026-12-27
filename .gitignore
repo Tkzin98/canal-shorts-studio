@@ -10,3 +10,4 @@ __pycache__/
 *.d
 *.mark
 *.mp4
+!previews/*.mp4
